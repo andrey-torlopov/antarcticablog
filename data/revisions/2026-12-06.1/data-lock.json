@@ -1,0 +1,43 @@
+{
+  "files": [
+    {
+      "path": "imports/populated-places-5.1.2.zip",
+      "source_id": "natural-earth",
+      "url": "https://naturalearth.s3.amazonaws.com/5.1.2/10m_cultural/ne_10m_populated_places.zip",
+      "version": "5.1.2",
+      "crs": "EPSG:4326",
+      "selected_count": 40,
+      "recipe": "python3 tools/read_places.py data/imports/populated-places-5.1.2.zip",
+      "sha256": "cd149186f03d2603e0410da399b980a4357d0ac32d3a2305a49ed3dffcc41d7b"
+    },
+    {
+      "path": "imports/bas-facilities.json",
+      "source_id": "bas-data",
+      "url": "https://services7.arcgis.com/tPxy1hrFDhJfZ0Mf/arcgis/rest/services/British_Antarctic_Survey_Stations/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
+      "version": "1",
+      "crs": "EPSG:4326",
+      "recipe": "ArcGIS query, outSR=4326, type=Research Station, latitude <= -60",
+      "sha256": "1ff49bca880f1e0bbd1d9120c7332d5a6f52f0dd5dcc85e041602f079d243b21"
+    },
+    {
+      "path": "media/vostok-2017.jpg",
+      "source_id": "photo-v",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/10/2017-02-19_13-13-24_water_provisioning_at_vostok_base_IMG_3096.jpg",
+      "version": "2017-02-19",
+      "crs": null,
+      "recipe": "Оригинальный файл, без изменений.",
+      "sha256": "c5843eb5c50d044e4bb1343768eb9ac6e2f8677219211859d93a2369245f1026",
+      "transformed": false
+    },
+    {
+      "path": "media/south-pole-2009.jpg",
+      "source_id": "photo-a",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/SouthPoleStationDestinationAlpha.jpg/1280px-SouthPoleStationDestinationAlpha.jpg",
+      "version": "2009-11-16",
+      "crs": null,
+      "recipe": "Копия Wikimedia Commons уменьшена до 1280 × 853 пикселей. Сохранена лицензия CC BY-SA 3.0.",
+      "sha256": "96b41b7a7e9c786222026a03e836665fada2b01c4c009af4e95b3dc252fcd3a0",
+      "transformed": true
+    }
+  ]
+}

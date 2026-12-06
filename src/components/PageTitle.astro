@@ -1,0 +1,4 @@
+---
+const {label,title,intro}=Astro.props;
+---
+<div class="page-title"><div class="wrap"><div class="crumb"><a href="/">Атлас</a><span>/</span>{label}</div><h1>{title}</h1>{intro && <p class="intro">{intro}</p>}<slot/></div></div>

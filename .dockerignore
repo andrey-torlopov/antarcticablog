@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+**/.DS_Store
+node_modules
+.astro
+dist
+public/data
+work
+artifacts
+test-results
+previous/*
+!previous/retained/

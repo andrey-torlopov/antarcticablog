@@ -1,0 +1,29 @@
+services:
+  account:
+    image: antarctic-atlas-account:latest
+    build:
+      context: .
+      dockerfile: account/Dockerfile
+    volumes:
+      - accounts:/state
+    environment:
+      ACCOUNT_SECURE_COOKIE: ${ACCOUNT_SECURE_COOKIE:-0}
+  dev:
+    environment:
+      PUBLIC_ACCOUNTS: "1"
+      ATLAS_ACCOUNT_ORIGIN: http://account:8090
+    depends_on:
+      account:
+        condition: service_healthy
+  web:
+    image: antarctic-atlas:web-account
+    build:
+      args:
+        PUBLIC_ACCOUNTS: "1"
+    environment:
+      ATLAS_ACCOUNTS: "1"
+    depends_on:
+      account:
+        condition: service_healthy
+volumes:
+  accounts:

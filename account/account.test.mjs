@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {accountServer} from './server.mjs';
+test('регистрация, имя, изоляция сеансов, смена пароля и выход', async t=>{
+ const srv=accountServer({filename:':memory:',secure:false});
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+ t.after(()=>new Promise(r=>srv.close(r)));
+ const origin='http://127.0.0.1:'+srv.address().port;
+ const request=(path,body,cookie='',site=origin)=>fetch(origin+'/api/account/'+path,body?{method:'POST',headers:{origin:site,'content-type':'application/json',cookie},body:JSON.stringify(body)}:{headers:{cookie}});
+ const cred={email:'reader@example.org',password:'atlas-password-long'};
+ assert.equal((await request('register',{name:'Читатель',...cred},'','https://other.invalid')).status,403);
+ const created=await request('register',{name:'Читатель',...cred});
+ assert.equal(created.status,201);
+ const session=created.headers.get('set-cookie').split(';')[0];
+ const secondLogin=await request('login',cred);
+ assert.equal(secondLogin.status,200);
+ const second=secondLogin.headers.get('set-cookie').split(';')[0];
+ assert.equal((await (await request('name',{name:'Ирина'},session)).json()).user.name,'Ирина');
+ const change=await request('password',{current:cred.password,password:'a-changed-atlas-password'},session);
+ assert.equal(change.status,200);
+ const fresh=change.headers.get('set-cookie').split(';')[0];
+ assert.equal((await (await request('me',null,second)).json()).user,null);
+ assert.equal((await request('login',cred)).status,401);
+ assert.equal((await (await request('me',null,fresh)).json()).user.email,cred.email);
+ assert.equal((await request('logout',{},fresh)).status,200);
+ assert.equal((await (await request('me',null,fresh)).json()).user,null);
+});

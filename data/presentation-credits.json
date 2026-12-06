@@ -1,0 +1,44 @@
+[
+  {
+    "id": "creswick",
+    "title": "Southern Antarctic Peninsula",
+    "publisher": "NASA Earth Observatory",
+    "author": "NASA / Nathan Kurtz, Operation IceBridge",
+    "date": "2017-11-03",
+    "source": "https://science.nasa.gov/earth/earth-observatory/southern-antarctic-peninsula-91480/",
+    "license": "NASA Images and Media Usage Guidelines",
+    "license_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "changes": "Файл уменьшен, на обложке применены кадрирование и тонирование.",
+    "files": {"creswick.jpg":"9824617cda24f7a714f6016dc9488a386099c553ebd603b698624329ddd18916"}
+  },
+  {
+    "id": "inter",
+    "title": "Inter",
+    "publisher": "The Inter Project Authors",
+    "author": "Copyright 2020 The Inter Project Authors",
+    "source": "https://github.com/rsms/inter",
+    "license": "SIL Open Font License 1.1",
+    "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+    "license_file": "inter-OFL.txt",
+    "changes": "Использованы локальные WOFF2-подмножества латиницы и кириллицы.",
+    "files": {
+      "inter-latin.woff2":"3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "inter-cyrillic.woff2":"71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075"
+    }
+  },
+  {
+    "id": "stix-two-text",
+    "title": "STIX Two Text",
+    "publisher": "The STIX Fonts Project Authors",
+    "author": "Copyright 2001–2021 The STIX Fonts Project Authors",
+    "source": "https://github.com/stipub/stixfonts",
+    "license": "SIL Open Font License 1.1",
+    "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+    "license_file": "stixtwotext-OFL.txt",
+    "changes": "Использованы локальные WOFF2-подмножества латиницы и кириллицы.",
+    "files": {
+      "stix-two-text-latin.woff2":"204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
+      "stix-two-text-cyrillic.woff2":"50e2436f9b6f6b8209ff76012c0a40e092a9904540c723c3821edcbfff7b6844"
+    }
+  }
+]

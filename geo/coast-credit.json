@@ -1,0 +1,56 @@
+{
+  "id": "scar-add",
+  "title": "Medium resolution vector polygons of the Antarctic coastline",
+  "publisher": "NERC EDS UK Polar Data Centre",
+  "holder": "Scientific Committee on Antarctic Research",
+  "authors": [
+    "Laura Gerrish",
+    "Louise Ireland",
+    "Peter Fretwell",
+    "Peter Cooper",
+    "Aliaksandra Skachkova"
+  ],
+  "citation": "Gerrish, L., Ireland, L., Fretwell, P., Cooper, P., & Skachkova, A. (2026). Medium resolution vector polygons of the Antarctic coastline (Version 7.13) [Data set]. NERC EDS UK Polar Data Centre.",
+  "attribution": "Data from the SCAR Antarctic Digital Database, 2026",
+  "version": "7.13",
+  "published_on": "2026-11-12",
+  "fetched_at": "2026-11-28",
+  "url": "https://data.bas.ac.uk/items/96ffb7ba-69a9-4ec3-aede-07e746f1555a/",
+  "doi": "10.5285/96ffb7ba-69a9-4ec3-aede-07e746f1555a",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_file": "add_coastline_med_res_polygon_v7_13.gpkg",
+  "source_sha256": "f2296b13a516aeb90c6a013637defd30bd2f7b38041def8828d7214ff5c8772c",
+  "source_url": "https://ramadda.data.bas.ac.uk/repository/entry/get/add_coastline_med_res_polygon_v7_13.gpkg?entryid=synth%3A96ffb7ba-69a9-4ec3-aede-07e746f1555a%3AL2FkZF9jb2FzdGxpbmVfbWVkX3Jlc19wb2x5Z29uX3Y3XzEzLmdwa2c%3D",
+  "crs": "EPSG:3031",
+  "unit": "m",
+  "axis_order": [
+    "easting",
+    "northing"
+  ],
+  "permissions": {
+    "local_copy": true,
+    "derivative": true,
+    "distribute": true
+  },
+  "changes": "Полигоны обработаны в исходной полярной проекции. Координаты округлены по единой сетке, общие дуги сохранены один раз. Дополнительное прореживание вершин не применялось. Сохранены исходные кольца, острова и четыре класса поверхности.",
+  "recipe": {
+    "wkx": "0.5.0",
+    "topojson_server": "3.0.1",
+    "quantization": 10000000,
+    "source_table": "add_coastline_med_res_polygon_v7_13",
+    "geometry_simplification": "quantization only",
+    "grid_step_metres": [
+      0.5412329752432973,
+      0.48162019372201886
+    ]
+  },
+  "output_file": "coast.topo.json",
+  "output_sha256": "d1d10751175d097e715034beffa6361f5ebf39109cf0f8a8d53b208e408caa70",
+  "feature_counts": {
+    "land": 1784,
+    "ice shelf": 330,
+    "ice tongue": 37,
+    "rumple": 64
+  }
+}

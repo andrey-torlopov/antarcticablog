@@ -1,0 +1,223 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Sources from '../../components/Sources.astro';
+import Icon from '../../components/Icon.astro';
+import {data, base, countryName, operatorName, seasonNames, statusNames, dateRu, coordinate} from '../../ui/atlas';
+
+export function getStaticPaths() {
+  return data.stations.map(station => ({params: {slug: station.slug}, props: {station}}));
+}
+
+const {station} = Astro.props;
+function forStation<T extends {station_id: string}>(items: T[]) {
+  return items.filter(item => item.station_id === station.id);
+}
+const media = forStation(data.media).filter(item => item.file || item.url);
+const facilities = forStation(data.facilities);
+const seasons = forStation(data.seasons).filter(season =>
+  season.summary || season.activities.length || season.participants.length);
+const datasets = forStation(data.datasets);
+const conflicts = forStation(data.conflicts);
+const country = station.country_codes.map(countryName).join(', ');
+const operator = station.operator_ids.map(operatorName).join(', ');
+const seasonality = station.seasonality !== 'unknown' && seasonNames[station.seasonality];
+const status = station.status !== 'unknown' && statusNames[station.status];
+const location = station.location;
+const coordinates = station.coordinates;
+const mapTip = 'Открыть станцию на карте в новой вкладке';
+const coordinateLabel = coordinates && (location.original?.includes('ю. ш.')
+  ? location.original
+  : coordinate(coordinates[1], true) + ' · ' + coordinate(coordinates[0], false));
+const reviewLabels = {
+  status: 'Состояние', operators: 'Операторы', seasonality: 'Сезонность', point_role: 'Назначение точки',
+};
+const reviews = Object.entries(station.reviews)
+  .filter((entry): entry is [string, string] => Boolean(entry[1]))
+  .map(([key, value]) => ({label: reviewLabels[key as keyof typeof reviewLabels], date: value}));
+const years = [...new Set(seasons.flatMap(season => season.years))].sort((a, b) => b - a);
+const sourceIds = new Set([
+  ...station.source_ids,
+  ...facilities.flatMap(f => f.source_ids),
+  ...media.map(m => m.source_id),
+  ...datasets.flatMap(d => d.source_ids),
+  ...seasons.flatMap(season => [
+    ...season.source_ids,
+    ...season.activities.flatMap(a => a.source_ids),
+    ...season.participants.flatMap(p => p.source_ids),
+  ]),
+  ...conflicts.flatMap(c => [...c.source_ids, c.alternative_source_id]),
+]);
+const sources = [...sourceIds]
+  .map(id => data.sources.find(source => source.id === id))
+  .filter(source => source !== undefined);
+const about = Boolean(station.description || country || operator || station.reviewed_at || station.review_due_on || reviews.length);
+const hasLocation = Boolean(coordinates || facilities.length);
+const sections = [
+  {id: 'about', title: 'О станции', show: about},
+  {id: 'location', title: 'Положение', show: hasLocation},
+  {id: 'photos', title: 'Фотографии', show: media.length > 0},
+  {id: 'history', title: 'История', show: seasons.length > 0},
+  {id: 'research', title: 'Научные данные', show: datasets.length > 0},
+  {id: 'references', title: 'Источники', show: sources.length > 0 || conflicts.length > 0},
+].filter(section => section.show);
+const completenessLabels: Record<string, string> = {
+  partial: 'Частичный список', full: 'Полный список по источнику', count_only: 'Известна только численность',
+};
+const correction = import.meta.env.PUBLIC_CORRECTIONS_URL || '/changes/#corrections';
+---
+<Layout title={station.name_ru + ' — научная станция'} current="/stations/">
+  <div class="page-title station-heading">
+    <div class="wrap">
+      <div class="crumb">
+        <a href="/">Атлас</a><span>/</span><a href="/stations/">Станции</a>
+        {country && <><span>/</span>{country}</>}
+      </div>
+      <div class="station-heading-inner">
+        <div>
+          <h1>{station.name_ru}</h1>
+          {station.name_original && <p class="original-name">{station.name_original}</p>}
+        </div>
+        {coordinates && <a class="button primary-button" href={'/map/?station=' + encodeURIComponent(station.id)}
+          target="_blank" rel="noopener" title={mapTip}>
+          <Icon name="pin"/>На карте <Icon name="external" size={14}/>
+        </a>}
+      </div>
+      {(seasonality || status) && <div class="meta-tags">
+        {seasonality && <span><i class:list={['state-dot', station.seasonality]}></i>{seasonality}</span>}
+        {status && <span>{status}</span>}
+      </div>}
+    </div>
+  </div>
+  <div class="wrap article-grid">
+    {sections.length > 0 && <aside class="section-nav">
+      <b>В карточке</b>
+      {sections.map(section => <a href={'#' + section.id}>{section.title}</a>)}
+    </aside>}
+    <article class="prose">
+      {about && <section id="about">
+        <h2>О станции</h2>
+        {station.description && <p class="lead">{station.description}</p>}
+        {(country || operator || station.reviewed_at || station.review_due_on) && <dl class="facts">
+          {country && <><dt>Страна программы</dt><dd>{country}</dd></>}
+          {operator && <><dt>Оператор</dt><dd>{operator}</dd></>}
+          {station.reviewed_at && <><dt>Проверено</dt><dd>{dateRu(station.reviewed_at)}</dd></>}
+          {station.review_due_on && <><dt>Следующая проверка</dt><dd>
+            {dateRu(station.review_due_on)} <span class="review-state" data-due={station.review_due_on}></span>
+          </dd></>}
+        </dl>}
+        {reviews.length > 0 && <details class="details">
+          <summary>Проверка отдельных полей</summary>
+          <dl class="facts">{reviews.map(review => <><dt>{review.label}</dt><dd>{dateRu(review.date)}</dd></>)}</dl>
+        </details>}
+      </section>}
+      {hasLocation && <section id="location">
+        <h2>Положение</h2>
+        {coordinates && <>
+          <strong class="coord">{coordinateLabel}</strong>
+          <p>Обзорная точка станции. {location.note}</p>
+          <dl class="facts">
+            {location.original && <><dt>Запись источника</dt><dd>{location.original}</dd></>}
+            {location.epoch && <><dt>Эпоха измерения</dt><dd>{location.epoch}</dd></>}
+            {location.accuracy_m != null && <><dt>Погрешность</dt><dd>{location.accuracy_m} м</dd></>}
+            {location.source_id && <><dt>Источник координат</dt><dd><Sources ids={[location.source_id]}/></dd></>}
+          </dl>
+        </>}
+        {facilities.map(f => <div class="note">
+          <h3>{f.title}</h3>
+          {f.period && <span class="small-meta">{f.period}</span>}
+          {f.description && <p>{f.description}</p>}
+          <Sources ids={f.source_ids}/>
+        </div>)}
+      </section>}
+      {media.length > 0 && <section id="photos">
+        <h2>Фотографии</h2>
+        {media.map(m => <figure class="document-photo">
+          {m.file && <img loading="lazy" src={base + '/media/' + m.file} alt={m.alt}/>}
+          <figcaption>
+            <b>{m.title}</b>{m.caption && <p>{m.caption}</p>}
+            {dateRu(m.date)} · {m.author} · <a href={m.license_url}>{m.license}</a><br/>
+            {m.changes} · <a href={m.url}>Карточка снимка ↗</a>
+          </figcaption>
+        </figure>)}
+      </section>}
+      {seasons.length > 0 && <section id="history">
+        <div class="section-top">
+          <h2>История станции</h2>
+          {years.length > 0 && <label class="year-control">Год <select id="timeline-year">
+            <option value="">Все годы</option>{years.map(y => <option value={y}>{y}</option>)}
+          </select></label>}
+        </div>
+        {seasons.map(season => <article class="timeline-item" id={season.anchor} data-years={season.years.join(',')}>
+          <h3><a href={'#' + season.anchor}>{season.title}</a></h3>
+          {season.summary && <p>{season.summary}</p>}
+          {season.activities.map(a => <div class="activity" data-year={a.date?.slice(0, 4) || ''}>
+            <span class:list={['activity-status', {planned: a.status === 'planned'}]}>
+              {a.status === 'planned' ? 'План' : 'Выполнено'}
+            </span>
+            {a.date && <span class="small-meta">{dateRu(a.date)}</span>}
+            <h4>{a.title}</h4>{a.text && <p>{a.text}</p>}
+            <Sources ids={a.source_ids}/>
+          </div>)}
+          {season.participants.length > 0 && <>
+            <h4>Участники</h4>
+            {season.completeness && <p>{completenessLabels[season.completeness] || season.completeness}</p>}
+            {season.participants.map(p => <p>
+              <strong>{p.name}</strong>{p.role && ' · ' + p.role}{p.project && ' · ' + p.project}
+              {' '}<Sources ids={p.source_ids}/>
+            </p>)}
+          </>}
+          <Sources ids={season.source_ids}/>
+        </article>)}
+      </section>}
+      {datasets.length > 0 && <section id="research">
+        <h2>Научные данные</h2>
+        {datasets.map(d => <div class="note">
+          <h3>{d.title}</h3>{d.description && <p>{d.description}</p>}
+          <p class="small-meta">{[d.publisher, d.period, d.version].filter(Boolean).join(' · ')}</p>
+          <a href={d.url}>Данные у издателя ↗</a> · <a href={'/datasets/#' + d.id}>Паспорт и DOI</a>
+        </div>)}
+      </section>}
+      {(sources.length > 0 || conflicts.length > 0) && <section id="references">
+        <h2>Источники</h2>
+        {conflicts.length > 0 && <div class="note"><h3>Расхождения источников</h3>
+          {conflicts.map(c => <div>
+            <p>{c.reason}</p><Sources ids={[...c.source_ids, c.alternative_source_id]}/>
+          </div>)}
+        </div>}
+        {sources.length > 0 && <ul class="reference-list">{sources.map(source => <li>
+          <a href={source.url}>{source.title} ↗</a><small>{source.publisher}</small>
+        </li>)}</ul>}
+      </section>}
+      <div class="actions">
+        <a class="soft-link" href={correction}>Сообщить об ошибке <Icon name="external" size={14}/></a>
+        <button class="link-btn copy-address">Скопировать адрес карточки</button>
+      </div>
+    </article>
+  </div>
+</Layout>
+<script>
+import '../../ui/copy';
+const year = document.querySelector<HTMLSelectElement>('#timeline-year');
+function showYear() {
+  const chosen = year?.value || '';
+  document.querySelectorAll<HTMLElement>('.timeline-item').forEach(item => {
+    item.hidden = Boolean(chosen) && !item.dataset.years?.split(',').includes(chosen);
+    item.querySelectorAll<HTMLElement>('.activity').forEach(activity => {
+      const activityYear = activity.dataset.year;
+      activity.hidden = Boolean(chosen && activityYear && chosen !== activityYear);
+    });
+  });
+}
+year?.addEventListener('change', showYear);
+window.addEventListener('hashchange', () => {
+  if (year && location.hash.startsWith('#season-')) {
+    year.value = '';
+    showYear();
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+});
+const today = new Date().toISOString().slice(0, 10);
+document.querySelectorAll<HTMLElement>('[data-due]').forEach(label => {
+  label.textContent = today > label.dataset.due! ? 'Требует проверки' : 'Срок проверки не истёк';
+});
+</script>

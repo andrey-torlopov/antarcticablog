@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Explorer from '../components/Explorer.astro';
+import '../ui/full-map.css';
+---
+<Layout title="Карта антарктических станций" mapOnly>
+  <h1 class="sr">Карта антарктических станций</h1>
+  <Explorer home fullPage/>
+</Layout>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-fullscreen]');
+  if (toggle && document.fullscreenEnabled) {
+    toggle.hidden = false;
+    const icons = toggle.querySelectorAll('svg');
+    document.addEventListener('fullscreenchange', () => {
+      const active = Boolean(document.fullscreenElement);
+      const label = active ? 'Выйти из полноэкранного режима' : 'На весь экран';
+      toggle.title = label;
+      toggle.setAttribute('aria-label', label);
+      icons[0].toggleAttribute('hidden', active);
+      icons[1].toggleAttribute('hidden', !active);
+    });
+    toggle.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        toggle.title = 'Браузер запретил полноэкранный режим';
+      }
+    });
+  }
+</script>

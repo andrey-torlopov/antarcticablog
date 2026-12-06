@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Icon from '../components/Icon.astro';
+import {data,dateRu} from '../ui/atlas';
+const total=data.stations.length, points=data.stations.filter(s=>s.coordinates).length;
+const feedback=import.meta.env.PUBLIC_CORRECTIONS_URL;
+---
+<Layout title="О выпуске"><PageTitle label="О выпуске" title="О выпуске" intro="Состав атласа, границы точности и история обновлений."/><div class="wrap article-grid"><aside class="section-nav"><b>На странице</b><a href="#release">Текущий выпуск</a><a href="#limits">Ограничения данных</a><a href="#corrections">Сообщить об ошибке</a></aside><div class="prose">
+<section id="release"><div class="overline small-over">{dateRu(data.published_at)}</div><h2>Источники и публикации на карте</h2>
+<p>Версия {data.release_id} обновляет интерфейс атласа. На странице <a href="/about/">«О проекте»</a> показано, откуда взяты координаты, сведения о зимовках и экспедициях, фотографии и научные наборы данных.</p>
+<p>В конфигурации с профилями администратор может добавить маршрут, фотографию или заметку на <a href="/map/">карту Антарктиды</a>. Путевые точки маршрута соединяются пунктиром. Посетитель может включить или скрыть слой публикаций.</p>
+<p>Даты проверки научных сведений сохранены в карточках станций.</p><div class="metrics"><div><strong>{total}</strong><span>станций в каталоге</span></div><div><strong>{points}</strong><span>точек на карте</span></div><div><strong>{data.stations.filter(s=>s.featured).length}</strong><span>подробных досье</span></div></div><p>В исходной выборке Natural Earth рассмотрено {data.candidates.length} записей. Острова Петра I и Элефант исключены как географические объекты. Дополнения проверены по источникам операторов.</p><p>В досье Востока и Амундсен—Скотт включены события с датами, научные проекты и исторические фотографии. Каждая карточка сохраняет постоянный адрес.</p><a class="soft-link" href="/data/manifest.json">Манифест и контрольные суммы <Icon name="external" size={14}/></a></section>
+<section id="limits"><h2>Ограничения данных</h2><p>Обзорная точка обозначает станцию в масштабе континента. Эпоха измерения и погрешность известны только для части объектов. Географический Южный полюс показан отдельным ориентиром.</p><p>У базовых карточек история экспедиций ещё не собрана. Численность смены, планы работ и подтверждённое присутствие участников фиксируются отдельно. Неизвестные режимы и состояния помечены в каталоге.</p><a href="/sources/">Источники и методика</a></section>
+<section id="corrections"><h2>Сообщить об ошибке</h2><p>Укажите адрес карточки, поле, которое требует исправления, и ссылку на источник.</p>{feedback?<a class="button primary-button" href={feedback}>Написать редактору <Icon name="external" size={15}/></a>:<p class="note">Канал связи с редактором появится при публичном размещении.</p>}<button class="link-btn copy-address">Скопировать адрес страницы</button></section></div></div></Layout><script>import '../ui/copy';</script>

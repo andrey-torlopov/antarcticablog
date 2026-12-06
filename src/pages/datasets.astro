@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Icon from '../components/Icon.astro';
+import {data,base} from '../ui/atlas';
+import {readFileSync} from 'node:fs';
+const open=JSON.parse(readFileSync('public'+base+'/stations-open.geojson','utf8'));
+const keys=[...new Set(open.features.flatMap(f=>Object.keys(f.properties)))];
+---
+<Layout title="Открытые данные" current="/datasets/"><PageTitle label="Данные" title="Открытые данные" intro="Координаты станций для собственной карты и научные наборы, связанные с исследованиями в Антарктиде."/>
+<div class="wrap article-grid"><aside class="section-nav"><b>На странице</b><a href="#points">Точки станций</a><a href="#science">Научные наборы</a></aside><div class="prose">
+<section id="points"><div class="overline small-over"><Icon name="stack" size={16}/>GeoJSON · WGS 84</div><h2>Точки станций</h2><p>Открытый слой содержит обзорные координаты, разрешённые для повторного распространения. Порядок осей — долгота, широта.</p><dl class="facts"><dt>Выпуск</dt><dd>{data.release_id}</dd><dt>Точек в файле</dt><dd>{open.features.length}</dd><dt>Условия</dt><dd><a href="/sources/">Атрибуция и права источников</a></dd></dl><a class="button primary-button" href={base+'/stations-open.geojson'} download><Icon name="download" size={17}/>Скачать с сайта</a>
+<details class="details"><summary>Поля открытой выгрузки</summary><p>Свойства объекта в этом выпуске</p><div class="field-codes">{keys.map(k=><code>{k}</code>)}</div><p><code>id</code> определяет станцию, <code>geometry.coordinates</code> задаёт точку. Коды стран относятся к программе, режим работы описывает сезонность. Неизвестные значения и даты передаются явно.</p><a href={base+'/credits.json'}>Атрибуция в JSON</a></details></section>
+<section id="science"><h2>Научные наборы</h2>{data.datasets.map(d=><article class="resource" id={d.id}><div class="overline small-over">{d.topic}</div><h3>{d.title}</h3><p>{d.description}</p><dl class="facts">{[['Станция',data.stations.find(s=>s.id===d.station_id)?.name_ru],['Издатель',d.publisher],['Наблюдения',d.period],['Версия',d.version],['Формат',d.format],['Условия',d.license]].map(([label,value])=><><dt>{label}</dt><dd>{value}</dd></>)}<dt>DOI набора</dt><dd><a href={d.doi.startsWith('http')?d.doi:'https://doi.org/'+d.doi}>{d.doi.replace('https://doi.org/','')}</a></dd></dl><a class="soft-link" href={d.url}>Данные у издателя <Icon name="external" size={16}/></a></article>)}</section></div></div></Layout>

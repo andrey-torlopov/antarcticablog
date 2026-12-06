@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { randomUUID } from 'node:crypto';
+
+const base = process.env.PROFILE_TEST_URL;
+if (!base || new URL(base).hostname !== 'localhost') throw Error('Запускайте в сети изолированного проверочного web-контейнера: PROFILE_TEST_URL=http://localhost:8080.');
+const browser = await chromium.launch({args:['--no-sandbox']});
+try {
+  const page=await browser.newPage({baseURL:base,viewport:{width:360,height:780}});
+  const email='profile-'+randomUUID()+'@example.invalid', password='Первая-проверочная-фраза', replacement='Вторая-проверочная-фраза';
+  await page.goto('/');
+  await page.getByRole('link',{name:'Профиль',exact:true}).click();
+  await page.getByRole('button',{name:'Регистрация',exact:true}).click();
+  const register=page.locator('[data-request="register"]');
+  await register.getByLabel('Имя').fill('Читатель');
+  await register.getByLabel('Электронная почта').fill(email);
+  await register.getByLabel('Пароль').fill(password);
+  await register.getByRole('button').click();
+  await page.getByText('Профиль создан.').waitFor();
+  assert.equal(await page.locator('[data-user-email]').innerText(),email);
+  const name=page.locator('[data-request="name"]');
+  await name.getByLabel('Имя').fill('Полярник');
+  await name.getByRole('button').click();
+  await page.getByText('Имя сохранено.').waitFor();
+  await page.getByText('Сменить пароль',{exact:true}).click();
+  const change=page.locator('[data-request="password"]');
+  await change.getByLabel('Текущий пароль').fill(password);
+  await change.getByLabel('Новый пароль').fill(replacement);
+  await change.getByRole('button').click();
+  await page.getByText('Пароль изменён.').waitFor();
+  await page.getByRole('button',{name:'Выйти из профиля'}).click();
+  const login=page.locator('[data-request="login"]');
+  await login.getByLabel('Электронная почта').fill(email);
+  await login.getByLabel('Пароль').fill(password);
+  await login.getByRole('button').click();
+  await page.getByText('Проверьте почту и пароль.').waitFor();
+  await login.getByLabel('Пароль').fill(replacement);
+  await login.getByRole('button').click();
+  await page.getByText('Вход выполнен.').waitFor();
+  await page.reload();
+  await name.waitFor();
+  assert.equal(await name.getByLabel('Имя').inputValue(),'Полярник');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('Регистрация → изменение имени → смена пароля → выход → отказ старого пароля → вход с новым паролем → восстановление сеанса после перезагрузки. Ширина 360 px.');
+} finally { await browser.close(); }

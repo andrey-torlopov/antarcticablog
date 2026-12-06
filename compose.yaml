@@ -1,0 +1,53 @@
+name: antarctic-atlas
+services:
+  dev:
+    profiles: [development]
+    build:
+      context: .
+      target: dev
+    volumes:
+      - .:/workspace/app
+      - dev_cache:/workspace/app/node_modules
+      - dev_types:/workspace/app/.astro
+    ports:
+      - "127.0.0.1:${DEV_PORT:-4321}:4321"
+    environment:
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
+      PUBLIC_CORRECTIONS_URL: ${PUBLIC_CORRECTIONS_URL:-}
+  tools:
+    profiles: [editor]
+    build:
+      context: .
+      target: tools
+    volumes:
+      - .:/workspace/app
+  web:
+    image: antarctic-atlas:web
+    build:
+      context: .
+      target: web
+      args:
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
+        PUBLIC_CORRECTIONS_URL: ${PUBLIC_CORRECTIONS_URL:-}
+        ATLAS_MODE: ${ATLAS_MODE:-preview}
+    environment:
+      ATLAS_ROBOTS_TAG: ${ATLAS_ROBOTS_TAG:-noindex, nofollow}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+  e2e:
+    profiles: [acceptance]
+    build:
+      context: .
+      target: e2e
+    shm_size: 512mb
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://web:8080
+      RESULTS_DIR: /results
+    volumes:
+      - ./test-results:/results
+volumes:
+  dev_cache:
+  dev_types:

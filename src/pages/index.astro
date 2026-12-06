@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Explorer from '../components/Explorer.astro';
+import Icon from '../components/Icon.astro';
+import {ordered,data,base,countryName,coordinate} from '../ui/atlas';
+import crest from '../assets/creswick.jpg?url';
+const photoCredit='https://science.nasa.gov/earth/earth-observatory/southern-antarctic-peninsula-91480/';
+---
+<Layout title="Атлас антарктических станций" current="/">
+<section class="hero"><div class="hero-landscape"><img src={crest} width="1800" height="1350" fetchpriority="high" alt="Заснеженные вершины пиков Кресвик над Антарктическим полуостровом"/></div><div class="wrap hero-inner">
+<div class="hero-content"><div class="overline"><span class="fine-line"></span>Интерактивный атлас</div><h1>Станции<br/>Антарктиды</h1><p>Исследуйте научные станции континента, историю полярных экспедиций и открытые данные.</p><a class="button primary-button" href="/map/" target="_blank" rel="noopener" data-expand-map title="Открыть карту в новой вкладке"><Icon name="map" size={17}/>Открыть карту<Icon name="external" size={15}/></a></div>
+<a class="photo-credit" href={photoCredit}><span class="photo-cross">+</span><span><strong>Пики Кресвик</strong><small>Антарктический полуостров · NASA, 2017</small></span><Icon name="external" size={14}/></a>
+</div></section>
+<div class="wrap home-main"><Explorer home/><section class="features"><div class="section-top"><div><h2>Досье станций</h2><p>История, люди и исследования двух полярных станций</p></div></div>
+<div class="feature-grid">{ordered.filter(s=>s.featured).map(s=>{
+ const m=data.media.find(item=>item.station_id===s.id);
+ return <article class="feature-card">{m?.file && <a class="feature-img" href={s.url} aria-label={s.name_ru}><img loading="lazy" src={base+'/media/'+m.file} alt={m.alt}/></a>}
+ <div class="feature-body"><div class="overline small-over">{s.country_codes.map(countryName).join(', ')}</div><h3><a href={s.url}>{s.name_ru}</a></h3><div class="feature-bottom"><span>{s.coordinates && (s.location.original.includes('ю. ш.') ? s.location.original.split('ю. ш.')[0].replace('.',',')+'ю. ш.' : coordinate(s.coordinates[1],true))}</span><a class="soft-link" href={s.url}>К станции <Icon name="arrow" size={16}/></a></div>{m?.file && <small class="mini-credit">{m.author} · <a href={m.url}>{m.date.slice(0,4)}</a> · <a href={m.license_url}>{m.license}</a> · кадрирование</small>}</div></article>;
+})}</div></section></div></Layout>

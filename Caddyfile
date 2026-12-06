@@ -1,0 +1,40 @@
+{
+  admin off
+  auto_https off
+}
+:8080 {
+  root * /srv/atlas
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Robots-Tag "{$ATLAS_ROBOTS_TAG:noindex, nofollow}"
+  }
+
+  handle /api/account/* {
+    header Cache-Control "no-store"
+    @enabled expression `"{$ATLAS_ACCOUNTS:0}" == "1"`
+    handle @enabled {
+      reverse_proxy account:8090
+    }
+    handle {
+      respond 404
+    }
+  }
+
+  handle {
+    @immutable path /_astro/* /data/releases/*
+    header @immutable Cache-Control "public, max-age=31536000, immutable"
+    @revalidate not path /_astro/* /data/releases/*
+    header @revalidate Cache-Control "no-cache"
+    file_server {
+      precompressed br gzip
+    }
+  }
+
+  handle_errors {
+    header Cache-Control "no-cache"
+    @missing expression {err.status_code} == 404
+    rewrite @missing /404.html
+    file_server @missing
+  }
+}

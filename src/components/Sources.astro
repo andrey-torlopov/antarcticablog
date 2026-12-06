@@ -1,0 +1,6 @@
+---
+import {data} from '../ui/atlas';
+const {ids=[]}=Astro.props;
+const sources=ids.map(id=>data.sources.find(s=>s.id===id)).filter(Boolean);
+---
+{sources.length > 0 && <span class="source-links">{sources.map(s => <a href={s.url}>{s.publisher || s.title} ↗</a>)}</span>}

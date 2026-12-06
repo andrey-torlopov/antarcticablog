@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageTitle from '../components/PageTitle.astro';
+const enabled=import.meta.env.PUBLIC_ACCOUNTS==='1';
+---
+<Layout title="Личный профиль"><PageTitle label="Профиль" title="Личный профиль"/><div class="wrap content"><section class="account-card" data-account={enabled?'on':'off'}>
+{enabled ? <>
+<p class="account-status" aria-live="polite">Проверяем сеанс…</p>
+<div id="auth-panels" hidden><div class="account-tabs"><button data-tab="login" aria-pressed="true">Вход</button><button data-tab="register" aria-pressed="false">Регистрация</button></div>
+<form data-request="login"><label>Электронная почта<input type="email" name="email" autocomplete="username" required maxlength="254"/></label><label>Пароль<input type="password" name="password" autocomplete="current-password" required/></label><button class="button primary-button">Войти</button></form>
+<form data-request="register" hidden><label>Имя<input name="name" autocomplete="name" required maxlength="100"/></label><label>Электронная почта<input type="email" name="email" autocomplete="email" maxlength="254" required/></label><label>Пароль<input type="password" name="password" autocomplete="new-password" minlength="12" required/><small>Не менее 12 символов</small></label><button class="button primary-button">Создать профиль</button></form></div>
+<div id="account-panels" hidden><h2>Данные профиля</h2><p data-admin-tools hidden><a class="button primary-button" href="/profile/publications/">Редактор публикаций на карте</a></p><p>Электронная почта <strong data-user-email></strong></p><form data-request="name"><label>Имя<input name="name" autocomplete="name" required maxlength="100"/></label><button class="button primary-button">Сохранить имя</button></form>
+<details class="details"><summary>Сменить пароль</summary><form data-request="password"><label>Текущий пароль<input type="password" name="current" autocomplete="current-password" required/></label><label>Новый пароль<input type="password" name="password" autocomplete="new-password" minlength="12" required/><small>Не менее 12 символов</small></label><button class="button primary-button">Сохранить пароль</button></form></details><form data-request="logout"><button class="link-btn">Выйти из профиля</button></form></div>
+<button type="button" id="account-retry" class="link-btn" hidden>Повторить</button><noscript>Для входа в профиль включите JavaScript.</noscript></>:<><h2>Гостевой режим</h2><p>В этой конфигурации доступен весь атлас. Сервис личных профилей отключён.</p><a href="/stations/">Перейти к станциям →</a></>}
+</section></div></Layout>
+<script>import '../ui/account';</script>

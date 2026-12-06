@@ -1,0 +1,23 @@
+name: Проверка источников атласа
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 1 * *'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Подготовить кандидата без изменения принятого выпуска
+        run: docker compose run --rm --build tools npm run data:refresh
+      - name: Проверить действующий каталог
+        run: docker compose run --rm tools npm run data:validate
+      - name: Сохранить результат редактору
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: source-review
+          path: work/
+          if-no-files-found: error

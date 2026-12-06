@@ -1,0 +1,28 @@
+---
+import '../ui/site.css';
+import Brand from '../components/Brand.astro';
+import Icon from '../components/Icon.astro';
+import {data} from '../ui/atlas';
+const {title, description='Научные станции Антарктиды, их история, положение на карте и открытые исследовательские данные.', current='', mapOnly=false}=Astro.props;
+const nav=[['/','Карта'],['/stations/','Станции'],['/datasets/','Данные'],['/sources/','Источники'],['/about/','О проекте']];
+const canonical = import.meta.env.PUBLIC_SITE_URL ? new URL(Astro.url.pathname,import.meta.env.PUBLIC_SITE_URL).href : null;
+const account=import.meta.env.PUBLIC_ACCOUNTS==='1';
+---
+<!doctype html><html lang="ru"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="theme-color" content="#f7f9f9"/><meta name="description" content={description}/><meta name="atlas-release" content={data.release_id}/>{canonical && <link rel="canonical" href={canonical}/>}<link rel="icon" href="/ui/compass.svg" type="image/svg+xml"/><title>{title} · Полярный атлас</title></head><body>
+<a class="skip" href="#main">К содержимому</a>
+{!mapOnly && <header class="site-head"><div class="wrap head-inner"><Brand/><nav class="primary" aria-label="Основное меню">{nav.map(([url,label])=><a class:list={{active:current===url}} aria-current={current===url?'page':undefined} href={url}>{label}</a>)}</nav><a class="head-action" href={account?'/profile/':'/changes/'}><Icon name={account?'user':'book'} size={16}/>{account?'Профиль':'О выпуске'}</a></div></header>}
+<main id="main"><slot/></main>
+{!mapOnly && <footer class="site-foot"><div class="wrap foot"><Brand small/><nav aria-label="Дополнительное меню"><a href="/about/">О проекте</a><a href="/sources/">Источники</a><a href="/changes/">О выпуске</a><a href="/changes/#corrections">Обратная связь</a></nav><span>Выпуск от {data.published_at.slice(0,10).split('-').reverse().join('.')}</span></div></footer>}
+</body></html>
+<style>
+  .primary a, .head-action { white-space:nowrap; }
+  @media (min-width:701px) and (max-width:850px) {
+    .head-inner { flex-wrap:wrap; justify-content:space-between; gap:0; padding-top:12px; }
+    .primary { order:3; justify-content:space-between; width:100%; margin-top:5px; }
+    .primary a { padding-block:8px; }
+  }
+  @media (max-width:360px) {
+    .primary { gap:3px; }
+    .primary a { font-size:11px; }
+  }
+</style>

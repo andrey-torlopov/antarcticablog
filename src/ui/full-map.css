@@ -1,0 +1,80 @@
+.explorer.full-map {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #d8e9ed;
+}
+.full-map .explorer-inner.map-mode {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.full-map.home .map-frame,
+.full-map.home .map-host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+.full-map .map-navigation {
+  position: absolute;
+  z-index: 4;
+  left: max(16px, env(safe-area-inset-left));
+  top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  gap: 6px;
+}
+.map-navigation a,
+.map-navigation button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 12px;
+  background: #fbfdfdf5;
+  color: #254753;
+  border: 1px solid #98b4be;
+  border-radius: 5px;
+  box-shadow: 0 2px 7px #27444f12;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.map-navigation a:hover,
+.map-navigation button:hover,
+.map-navigation button[aria-expanded="true"] { background: #e4f0f1; }
+.full-map:not(.interactive) [data-directory-toggle] { display: none; }
+.full-map .atlas-map-tools { top: max(62px, calc(env(safe-area-inset-top) + 46px)); }
+.full-map .atlas-map-layers { top: max(104px, calc(env(safe-area-inset-top) + 88px)); }
+.full-map.home .directory {
+  position: absolute;
+  z-index: 3;
+  top: max(62px, calc(env(safe-area-inset-top) + 46px));
+  left: max(16px, env(safe-area-inset-left));
+  width: min(345px, calc(100% - 80px));
+  height: auto;
+  max-height: calc(100% - max(86px, calc(env(safe-area-inset-top) + 72px)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #a3bcc2;
+  border-radius: 7px;
+  box-shadow: 0 5px 20px #1735402b;
+}
+.full-map .directory-list { flex: 1 0 85px; }
+.full-map .network-error {
+  position: absolute;
+  z-index: 4;
+  bottom: 63px;
+  right: 12px;
+  max-width: min(340px, calc(100% - 24px));
+  background: white;
+}
+@media (max-width: 600px) {
+  .full-map .map-navigation { left: 10px; top: max(10px, env(safe-area-inset-top)); }
+  .full-map .atlas-map-tools { top: max(55px, calc(env(safe-area-inset-top) + 45px)); }
+  .full-map .atlas-map-layers { top: max(98px, calc(env(safe-area-inset-top) + 88px)); }
+  .full-map.home .directory { left: 10px; top: max(55px, calc(env(safe-area-inset-top) + 45px)); width: min(345px, calc(100% - 67px)); }
+}

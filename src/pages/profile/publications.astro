@@ -1,0 +1,64 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import Icon from '../../components/Icon.astro';
+import {base, ordered} from '../../ui/atlas';
+import '../../ui/publication-editor.css';
+const enabled = import.meta.env.PUBLIC_ACCOUNTS === '1';
+const stations = [...ordered].sort((a,b) => a.name_ru.localeCompare(b.name_ru, 'ru'));
+---
+<Layout title="Публикации на карте">
+  <PageTitle title="Публикации на карте" label="Редактор карты" />
+  <div class="wrap content publication-workspace" data-publication-editor={enabled ? 'on' : 'off'} data-base={base}>
+    <p id="editor-access" role="status">{enabled ? 'Проверяем права доступа…' : 'Редактор доступен в версии атласа с личными профилями.'}</p>
+    <a class="soft-link" href="/profile/">← Личный профиль</a>
+    {enabled && <>
+      <noscript><p>Для редактора карты требуется JavaScript.</p></noscript>
+      <button type="button" class="link-btn" id="retry-access" hidden>Проверить доступ ещё раз</button>
+      <div id="editor-body" hidden>
+        <form id="publication-form">
+          <div class="editor-heading"><h2>Новая публикация</h2></div>
+          <fieldset class="editor-kinds"><legend class="sr">Вид публикации</legend>
+            {[['note','Заметка','book'],['photo','Фото','photo'],['route','Маршрут','map'],['event','Событие','pin']].map(([value,label,icon]) =>
+              <label><input type="radio" name="kind" value={value} checked={value==='note'}/><span><Icon name={icon} size={16}/>{label}</span></label>)}
+          </fieldset>
+          <div class="editor-columns">
+            <section class="editor-fields" aria-label="Сведения о публикации">
+              <label>Название<input name="title" maxlength="120" required /></label>
+              <label><span id="text-label">Текст заметки</span><textarea name="text" rows="4" maxlength="4000" required></textarea></label>
+              <label id="photo-field" hidden><span id="photo-label">Фотография</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-labelledby="photo-label" aria-describedby="photo-limits"/><small id="photo-limits">JPEG, PNG или WebP до 5 МиБ.</small></label>
+              <div id="event-gallery" hidden>
+                <p id="gallery-message" role="status"></p>
+                <ol id="draft-gallery"></ol>
+                <template id="draft-photo"><li class="draft-photo">
+                  <img alt="" width="90" height="70"/>
+                  <div><strong data-file-name></strong><label>Подпись к фото<input type="text" maxlength="500" /></label>
+                    <button class="link-btn" type="button">Убрать фото</button></div>
+                </li></template>
+              </div>
+              <label><span id="station-label">Станция</span><select name="station" aria-labelledby="station-label"><option value="">Без привязки к станции</option>{stations.map(s=>
+                <option value={s.id} data-longitude={s.coordinates?.[0]} data-latitude={s.coordinates?.[1]}>{s.name_ru}</option>)}</select></label>
+              <label><span id="points-label">Координаты точки</span><textarea name="points" rows="2" spellcheck="false" aria-describedby="point-instructions coord-explanation"></textarea></label>
+              <small id="coord-explanation">Широта, затем долгота через пробел. Дробная часть через точку. Например, −78.47 106.80.</small>
+              <button type="button" class="soft-link" id="append-station" hidden>Добавить станцию как точку маршрута</button>
+              <fieldset id="event-routes" hidden disabled>
+                <legend>Связанные маршруты <small>(до 8)</small></legend>
+                <p id="route-status" role="status">Загружаем маршруты…</p>
+                <div id="route-choices"></div>
+              </fieldset>
+            </section>
+            <section class="editor-location" aria-label="Выбор места на карте">
+              <h3>Место на карте</h3><p id="point-instructions"></p>
+              <div id="location-picker" tabindex="0" aria-label="Карта выбора координат"></div>
+              <p class="picker-credit">SCAR Antarctic Digital Database · <a href="/sources/#geo">Источники карты</a></p>
+              <p id="picker-message" role="status"></p>
+            </section>
+          </div>
+          <div class="editor-action"><button class="button primary-button" type="submit">Опубликовать на карте <Icon name="arrow" size={16}/></button><span id="publish-status" role="status"></span></div>
+        </form>
+        <section class="published-section"><h2>Опубликовано</h2><p id="list-status" role="status"></p><button id="retry-list" type="button" class="link-btn" hidden>Загрузить список ещё раз</button><ul id="published-list"></ul></section>
+      </div>
+    </>}
+  </div>
+</Layout>
+<script>import '../../ui/publication-editor';</script>

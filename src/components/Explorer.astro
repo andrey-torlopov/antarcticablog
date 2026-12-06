@@ -1,0 +1,44 @@
+---
+import {ordered,base,data,countryName,operatorName,seasonNames,statusNames} from '../ui/atlas';
+import Icon from './Icon.astro';
+const {home=false, fullPage=false}=Astro.props;
+const countries=[...new Set(ordered.flatMap(s=>s.country_codes))].sort((a,b)=>countryName(a).localeCompare(countryName(b),'ru'));
+const mapped=ordered.filter(s=>s.coordinates).length;
+const controls=[
+ {key:'country',label:'Страна программы',values:countries.map(k=>[k,countryName(k)])},
+ {key:'operator',label:'Оператор',values:data.operators.map(o=>[o.id,operatorName(o.id)]).sort((a,b)=>a[1].localeCompare(b[1],'ru'))},
+ {key:'seasonality',label:'Сезонность',values:Object.entries(seasonNames)},
+ {key:'status',label:'Состояние',values:Object.entries(statusNames)}];
+---
+<section class:list={['explorer',{home,'full-map':fullPage}]} id="explorer" data-base={base} data-home={home?'true':'false'} data-operators={JSON.stringify(Object.fromEntries(data.operators.map(o=>[o.id,o.name+' '+o.short])))}>
+{fullPage && <nav class="map-navigation" aria-label="Навигация по карте">
+  <a href="/" data-return-to-atlas><Icon name="compass" size={17}/>К атласу</a>
+  <button type="button" data-directory-toggle aria-expanded="false" aria-controls="station-directory"><Icon name="search" size={16}/>Станции</button>
+  <button type="button" data-fullscreen hidden aria-label="На весь экран" title="На весь экран">
+    <Icon name="expand" size={16}/><Icon name="collapse" size={16} hidden/>
+  </button>
+  <noscript><a href="/stations/">Каталог станций</a></noscript>
+</nav>}
+{home && !fullPage && <div class="section-top"><div><h2>Карта станций</h2><p>В каталоге <b>{ordered.length}</b><span class="separator">/</span>На карте <b>{mapped}</b><span class="catalog-date">Выпуск от {data.published_at.slice(0,10).split('-').reverse().join('.')}</span></p></div><a class="soft-link all-stations" href="/stations/">Весь каталог <Icon name="arrow" size={17}/></a></div>}
+{home && !fullPage && <div class="mobile-switch enhance"><button type="button" data-pane="map" aria-pressed="true"><Icon name="map"/>Карта</button><button type="button" data-pane="list" aria-pressed="false"><Icon name="list"/>Список</button></div>}
+<div class:list={['explorer-inner',{'map-mode':home}]}>
+{home && <div class="map-frame"><div class="map-host" id="atlas-map" aria-label="Карта Антарктиды"><div class="map-await">Загружается карта…</div></div><noscript><a href="/stations/">Открыть текстовый каталог станций</a></noscript></div>}
+<div class="directory" id="station-directory" hidden={fullPage}>
+<form class="finder enhance" aria-label="Поиск и фильтры"><div class="finder-title">{home?<h3>Станции</h3>:<h2>Поиск по каталогу</h2>}<span class="counter" data-counter aria-label="Найдено станций">{ordered.length}</span></div>
+<div class="search-tools"><label class="search"><Icon name="search" size={18}/><input type="search" id="station-search" name="q" aria-label="Найти станцию" placeholder="Найти станцию…"/></label><button class="filter-btn" type="button" aria-controls="filter-fields" aria-expanded={home?'false':'true'} title="Фильтры"><Icon name="filter" size={19}/><span class="sr">Фильтры</span></button></div>
+<div id="filter-fields" class="filter-fields" hidden={home}>{controls.map(f=><label>{f.label}<select name={f.key}><option value="">Все варианты</option>{f.values.map(([value,label])=><option value={value}>{label}</option>)}</select></label>)}</div>
+<div class="season-quick">{[['','Все'],['year_round','Круглогодичные'],['seasonal','Сезонные']].map(([k,v])=><button type="button" data-season={k} aria-pressed={k?'false':'true'}>{v}</button>)}</div>
+<div class="filtered" hidden><span data-found aria-live="polite"></span><button type="button" data-reset>Сбросить фильтры</button></div>
+</form>
+{home && <noscript><h3>Станции</h3></noscript>}
+<div class="alert conflict" role="status" hidden><span></span> <button type="button" data-resolve>Сбросить фильтры</button></div>
+<div class="empty alert" hidden><p data-nohits></p><button type="button" data-reset>Сбросить фильтры</button></div>
+<div class="directory-list" role="list" aria-label="Станции">{ordered.map(s=><article role="listitem" data-station-row={s.id} class="station-row">
+<span class:list={['symbol-box',s.seasonality]} aria-hidden="true"><span></span></span><div class="row-main"><a class="station-name" href={s.url} data-station-name={s.id}>{s.name_ru}</a>
+<p>{s.country_codes.map(countryName).join(', ')}<span class="mid">·</span>{seasonNames[s.seasonality]}</p>
+{!home && <small>{s.name_original} · {s.operator_ids.map(operatorName).join(', ')}</small>}
+{!s.coordinates && <small>Положение уточняется</small>}</div>
+{home && s.coordinates ? <button class="row-on-map enhance" type="button" title={'На карте: '+s.name_ru} aria-label={'На карте: '+s.name_ru} data-on-map={s.id}><Icon name="chevron" size={16}/></button> : <a class="row-more" href={s.url} aria-label={'Карточка: '+s.name_ru}><Icon name="arrow" size={18}/></a>}
+</article>)}</div></div></div><p class="network-error" role="status" hidden></p>
+</section>
+<script>import '../ui/explorer';</script>

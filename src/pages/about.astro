@@ -1,0 +1,175 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { base, data, dateRu } from '../ui/atlas';
+import coast from '../../geo/coast-credit.json';
+import relief from '../../geo/relief-credit.json';
+import presentation from '../../data/presentation-credits.json';
+import cartography from '../assets/about/cartography.webp?url';
+import coordinates from '../assets/about/coordinates.webp?url';
+import expedition from '../assets/about/expedition.webp?url';
+import research from '../assets/about/research.webp?url';
+
+const byId = new Map(data.sources.map(source => [source.id, source]));
+function sourceLinks(entries: [string, string][]) {
+  return entries.flatMap(([id, label]) => {
+    const source = byId.get(id);
+    return source ? [{ href: source.url, label }] : [];
+  });
+}
+
+const sections = [
+  {
+    id: 'map', title: 'Берег, лёд и рельеф',
+    copy: [
+      'Очертания материка и островов даёт Антарктическая цифровая база SCAR. Её полигоны различают сушу, шельфовые ледники и ледниковые языки. По ним атлас строит береговую линию в полярной проекции.',
+      'Свет и тень на поверхности передаёт слой рельефа Natural Earth. Исходный растр перепроецирован и обрезан по контуру суши SCAR. Оба слоя можно рассмотреть на обзорной карте.'
+    ],
+    sources: [{ href: coast.url, label: 'Береговая линия SCAR ADD' }, { href: relief.url, label: 'Рельеф Natural Earth' }],
+    target: '/map/', targetLabel: 'Открыть карту', newTab: true,
+    image: cartography, width: 1280, height: 823, alt: 'Карта атласа с береговой линией, рельефом и точками станций',
+    caption: 'Обзорная карта Антарктиды', mapCredit: true
+  },
+  {
+    id: 'stations', title: 'Паспорта и координаты станций',
+    copy: [
+      'Исходный перечень площадок собран по Natural Earth и реестру Британской антарктической службы. Название, оператора и режим работы редакция сверяет со справочниками национальных программ. Например, британская служба указывает положение Ротеры и описывает её круглогодичную работу.',
+      'У координат есть собственный источник. Для Востока это справочник Российской антарктической экспедиции. Он даёт точку станции с точностью записи до угловой минуты. Координаты отдельных построек по ней определить нельзя.'
+    ],
+    sources: sourceLinks([['natural-earth', 'Точки Natural Earth (ZIP)'], ['bas-data', 'Реестр британских станций'], ['bas-rothera', 'Паспорт Ротеры'], ['aari-vostok', 'Восток в справочнике ААНИИ']]),
+    target: '/stations/vostok/#location', targetLabel: 'Положение станции Восток',
+    image: coordinates, width: 920, height: 520, alt: 'В карточке Востока показаны исходная запись координат и ссылка на ААНИИ',
+    caption: 'Восток · раздел «Положение»'
+  },
+  {
+    id: 'expeditions', title: 'Экспедиции и зимовщики',
+    copy: [
+      'Хроника собирается из сводок экспедиций и сообщений научных команд. В начале сезона 2026/27 ААНИИ объявил два санно-гусеничных похода с Прогресса на Восток. В хронике это запись со статусом «План».',
+      'Для Амундсен—Скотт публикация IceCube подтверждает прибытие двух зимовщиков проекта. Именно этих участников показывает досье. Чтобы установить состав всей станции, нужен источник с полным списком смены.'
+    ],
+    sources: sourceLinks([['aari-72', 'ААНИИ о 72-й экспедиции'], ['ice-winter', 'IceCube о зимовщиках 2026/27']]),
+    target: '/stations/vostok/#season-2026-27', targetLabel: 'Сезон Востока в атласе',
+    image: expedition, width: 920, height: 716, alt: 'Запись о двух запланированных походах в хронике 72-й Российской антарктической экспедиции',
+    caption: 'Восток · сезон 2026/27'
+  },
+  {
+    id: 'research', title: 'Научные данные',
+    copy: [
+      'В паспорте каждого набора указаны станция, издатель, период наблюдений и постоянный идентификатор DOI. Таблицы по ледяным кернам Востока хранит американский архив NOAA NCEI.',
+      'У Южного полюса другой пример. Коллаборация IceCube описывает научный выпуск IceTracks-DR2, а файлы наблюдений и версии архива публикует Harvard Dataverse. В атласе можно перейти от паспорта к исходным таблицам.'
+    ],
+    sources: sourceLinks([['noaa-core', 'Керны Востока у NOAA'], ['ice-dr2', 'Описание выпуска IceCube'], ['dataverse', 'Архив в Harvard Dataverse']]),
+    target: '/datasets/#icetracks-dr2', targetLabel: 'Паспорт IceTracks-DR2',
+    image: research, width: 920, height: 982, alt: 'Паспорт IceTracks-DR2 с периодом наблюдений, форматом, лицензией и DOI',
+    caption: 'Открытые данные · IceTracks-DR2'
+  }
+];
+const photo = data.media.find(item => item.id === 'water-provisioning');
+const cover = presentation.find(item => item.id === 'creswick');
+const accounts = import.meta.env.PUBLIC_ACCOUNTS === '1';
+const title = 'О проекте';
+const description = 'Откуда в Полярном атласе берутся координаты, контуры побережья, сведения об экспедициях, фотографии и научные данные.';
+---
+<Layout title={title} description={description} current="/about/">
+  <header class="about-head">
+    <div class="wrap about-intro">
+      <div>
+        <a class="crumb" href="/">Полярный атлас</a>
+        <h1>{title}</h1>
+      </div>
+      <p>Полярный атлас помогает найти станцию, проследить её историю и открыть данные исследований. Рядом с каждым примером — фрагмент атласа и документы, по которым его составили.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <nav class="about-contents" aria-label="Разделы страницы">
+      {sections.map(section => <a href={'#' + section.id}>{section.title}</a>)}
+      <a href="#photos">Фотографии</a>
+      {accounts && <a href="#publications">Публикации на карте</a>}
+    </nav>
+    {sections.map(section => <section id={section.id} class="source-story">
+      <div class="story-text">
+        <h2>{section.title}</h2>
+        {section.copy.map(paragraph => <p>{paragraph}</p>)}
+        <h3>Первоисточники</h3>
+        <ul class="originals">{section.sources.map(link => <li><a href={link.href}>{link.label} <Icon name="external" size={12}/></a></li>)}</ul>
+      </div>
+      <figure class:list={['story-figure', { 'map-figure': section.mapCredit }]}>
+        <a class="screen" href={section.target} target={section.newTab ? '_blank' : undefined} rel={section.newTab ? 'noopener' : undefined} aria-label={section.targetLabel}>
+          <img src={section.image} width={section.width} height={section.height} loading={section.mapCredit ? 'eager' : 'lazy'} alt={section.alt}/>
+        </a>
+        <figcaption>
+          <a class="caption-link" href={section.target} target={section.newTab ? '_blank' : undefined} rel={section.newTab ? 'noopener' : undefined}>{section.caption} <Icon name={section.newTab ? 'external' : 'arrow'} size={15}/></a>
+          <small>Фрагмент выпуска от 28 ноября 2026</small>
+          {section.mapCredit && <small>{coast.attribution} · <a href={coast.license_url}>{coast.license}</a>. Рельеф — <a href={relief.license_url}>Natural Earth</a>.</small>}
+        </figcaption>
+      </figure>
+    </section>)}
+    <section id="photos" class="source-story">
+      <div class="story-text">
+        <h2>Фотографии</h2>
+        <p>У снимков в карточках есть дата съёмки, имя фотографа и ссылка на исходный файл. По подписи можно отличить прежний комплекс от действующего и узнать, разрешает ли лицензия повторное использование.</p>
+        <p>На обложке атласа — пики Кресвик на Антарктическом полуострове. Их снял Нейтан Курц в экспедиции NASA Operation IceBridge в ноябре 2017 года. Для обложки изменены кадрирование и цвет.</p>
+        <h3>Первоисточники</h3>
+        <ul class="originals">
+          {photo && <li><a href={photo.url}>Карточка фотографии Востока <Icon name="external" size={12}/></a></li>}
+          {cover && <li><a href={cover.source}>Пики Кресвик в NASA Earth Observatory <Icon name="external" size={12}/></a></li>}
+        </ul>
+      </div>
+      {photo?.file && <figure class="story-figure photograph">
+        <a class="screen" href="/stations/vostok/#photos" aria-label="Фотографии Востока в атласе"><img src={base + '/media/' + photo.file} alt={photo.alt} loading="lazy" width="2048" height="1365"/></a>
+        <figcaption>
+          <a class="caption-link" href="/stations/vostok/#photos">{photo.title} <Icon name="arrow" size={15}/></a>
+          <small>{dateRu(photo.date)} · {photo.author} · <a href={photo.license_url}>{photo.license}</a></small>
+        </figcaption>
+      </figure>}
+    </section>
+    {accounts && <section id="publications" class="fieldnotes">
+      <h2>Публикации на карте</h2>
+      <div><p>Маршруты, фотографии и путевые заметки размещают администраторы атласа. Они выбирают станцию или указывают координаты, а для маршрута задают последовательность точек. Эти материалы собраны в отдельном слое карты.</p>
+      <a class="soft-link" href="/map/" target="_blank" rel="noopener">Открыть карту <Icon name="external" size={15}/></a></div>
+    </section>}
+    <div class="about-end">
+      <div><h2>Источники и права</h2><p>Полный реестр содержит версии наборов, даты получения, ссылки на оригиналы и условия использования.</p></div>
+      <a class="button primary-button" href="/sources/">Открыть реестр <Icon name="arrow" size={16}/></a>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .about-head { background:var(--pale); border-bottom:1px solid var(--line); }
+  .about-intro, .source-story, .fieldnotes { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:center; gap:clamp(32px,7vw,100px); }
+  .about-intro { padding-block:clamp(30px,5.5vw,74px); }
+  .about-intro h1 { margin-top:12px; }
+  .about-intro p { font:400 clamp(18px,2vw,27px)/1.35 var(--serif); color:#34555a; }
+  .about-contents { display:flex; flex-wrap:wrap; gap:7px 24px; padding-block:17px; }
+  .about-contents a, .originals { font-size:13px; }
+  .about-contents a { color:var(--muted); }
+  .source-story, .fieldnotes { padding-block:clamp(32px,5.4vw,82px); border-top:1px solid var(--line); }
+  .story-text, .story-figure { min-width:0; }
+  .story-text h2 { max-width:15em; margin-bottom:18px; }
+  .story-text p, .fieldnotes p { max-width:62ch; }
+  .story-text p + p { margin-top:10px; }
+  .story-text h3 { margin-top:21px; font:600 13px/1.5 var(--sans); letter-spacing:0; }
+  .originals { list-style:none; display:flex; flex-wrap:wrap; gap:5px 15px; padding:0; margin:4px 0 0; }
+  .originals a svg { vertical-align:middle; }
+  .screen { display:block; padding:clamp(12px,1.6vw,24px); background:#e9efed; border:1px solid #cbd9d7; border-radius:8px; }
+  .screen img { width:100%; height:auto; border:1px solid #d5dfdd; }
+  .map-figure .screen, .photograph .screen { padding:0; overflow:hidden; }
+  .map-figure .screen img, .photograph .screen img { border:none; }
+  figcaption { display:grid; gap:2px; margin-top:9px; }
+  .caption-link { display:inline-flex; gap:8px; align-items:center; justify-self:start; font-size:14px; font-weight:550; }
+  figcaption small { color:var(--muted); font-size:11px; }
+  .fieldnotes .soft-link { margin-top:10px; }
+  .about-end { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; background:var(--pale); padding:clamp(20px,3vw,40px); margin:0 0 48px; border-radius:8px; }
+  .about-end h2 { font-size:clamp(27px,3vw,39px); }
+  .about-end p { margin-top:6px; max-width:64ch; }
+  @media(max-width:740px) {
+    .about-intro, .source-story, .fieldnotes { grid-template-columns:minmax(0,1fr); gap:20px; }
+    .about-intro { padding-block:28px; }
+    .about-intro h1 { margin-top:8px; }
+    .about-contents { gap:7px 15px; }
+    .story-figure { width:min(100%,520px); }
+    .story-text h2 { margin-bottom:12px; }
+    .about-end { margin-bottom:28px; }
+  }
+</style>

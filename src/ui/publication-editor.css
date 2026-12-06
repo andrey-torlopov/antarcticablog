@@ -1,0 +1,43 @@
+.publication-workspace {max-width: 1040px}
+.publication-workspace > .soft-link {display: inline-block; margin-bottom: 20px}
+#editor-access:empty, #list-status:empty, #picker-message:empty {display: none}
+#publication-form {padding: clamp(16px,3vw,34px); border: 1px solid var(--line); border-radius: 9px; background: white}
+.editor-heading h2, .published-section h2 {font: 500 clamp(26px,4vw,36px)/1.15 var(--serif); margin: 0 0 16px}
+.editor-kinds {display: flex; padding: 0; gap: 5px; border: 0; margin: 0 0 24px; flex-wrap: wrap}
+.editor-kinds label {position: relative}
+.editor-kinds input {position: absolute; width: 1px; height: 1px; opacity: 0}
+.editor-kinds span {display: flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; font-size: 13px}
+.editor-kinds input:checked + span {background: var(--teal); color: white; border-color: var(--teal)}
+.editor-kinds input:focus-visible + span {outline: 2px solid currentColor; outline-offset: 3px}
+.editor-columns {display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(18px,4vw,40px)}
+.editor-fields {display: grid; gap: 13px; align-content: start; min-width: 0}
+.editor-fields label {display: grid; gap: 4px; font-size: 14px; font-weight: 550}
+.editor-fields :is(input,textarea,select) {border: 1px solid #aebfc2; border-radius: 4px; background: white; color: var(--ink); font: inherit; font-weight: 400; width: 100%; padding: 8px 10px; min-width: 0}
+.editor-fields textarea {resize: vertical}
+.editor-fields small, .editor-location p {font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 400}
+.editor-fields > small {margin-top: -8px}
+.editor-fields .soft-link {justify-self: start; text-align: left}
+#event-gallery:has(#draft-gallery:empty):has(#gallery-message:empty), #gallery-message:empty, #route-status:empty {display: none}
+#draft-gallery {list-style: none; margin: 0; padding: 0}
+.draft-photo {display: grid; grid-template-columns: minmax(50px, 22%) minmax(0, 1fr); align-items: start; gap: 12px; border-top: 1px solid var(--line); padding-block: 10px}
+.draft-photo img {width: 100%; height: auto; aspect-ratio: 9 / 7; object-fit: cover; border-radius: 4px; background: var(--pale)}
+.draft-photo strong {display: block; font-size: 13px; overflow-wrap: anywhere; margin-bottom: 5px}
+.draft-photo button {font-size: 12px; margin-top: 4px}
+#event-routes {border: 0; padding: 0; min-width: 0; margin: 0}
+#event-routes legend {padding: 0; margin-bottom: 4px; font-size: 14px; font-weight: 550}
+#route-choices {max-height: 165px; overflow: auto}
+#route-choices label {display: flex; align-items: start; gap: 8px; padding: 5px 0; font-weight: 400; overflow-wrap: anywhere}
+#route-choices input {width: auto; margin: 3px 0; accent-color: var(--teal)}
+#route-status, #gallery-message {margin: 0; font-size: 13px; color: var(--muted)}
+.editor-location h3 {margin: 0; font: 500 24px/1.1 var(--serif)}
+.editor-location p {margin: 5px 0 9px}
+#location-picker {height: clamp(245px,32vw,340px); background: #dcebef; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; cursor: crosshair}
+.editor-location .picker-credit {font-size: 11px}
+.editor-action, #published-list li {display: flex; gap: 12px; align-items: center; flex-wrap: wrap}
+.editor-action {border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; font-size: 14px}
+.published-section {margin-block: 35px}
+#published-list {list-style: none; padding: 0}
+#published-list li {border-top: 1px solid var(--line); padding: 12px 0}
+#published-list li a {flex: 1 1 200px; overflow-wrap: anywhere}
+#published-list li span {color: var(--muted); font-size: 13px}
+@media (max-width: 680px) {.editor-columns {grid-template-columns: 1fr}.editor-kinds span {padding: 6px 9px}}
